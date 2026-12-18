@@ -1,4 +1,4 @@
-/* SCaD NEWS v0.1.1 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.1.2 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -15,9 +15,13 @@
   document.getElementById('closeInstall').onclick=function(){dialog.close();};
   refresh();
   var menu=document.getElementById('publicMenu'),publicDialogs=['contacto','privacidad','condiciones'];
+  var menuPanel=document.getElementById('accountMenu'),toggle=document.getElementById('accountToggle');
+  function setMenu(open){menuPanel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
+  toggle.onclick=function(){setMenu(menuPanel.hidden);};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menuPanel.hidden){setMenu(false);toggle.focus();}});
   function showPublic(id){
     if(publicDialogs.indexOf(id)<0)return;
-    menu.open=false;
+    setMenu(false);
     publicDialogs.forEach(function(key){var d=document.getElementById(key);if(d.open&&key!==id)d.close();});
     var target=document.getElementById(id);
     if(id==='contacto'){document.getElementById('editorialConsent').checked=false;document.getElementById('sendMaterial').disabled=true;}
@@ -26,7 +30,7 @@
   }
   menu.querySelector('[data-dialog="contacto"]').addEventListener('click',function(){showPublic('contacto');});
   document.addEventListener('click',function(e){
-    if(menu.open&&!menu.contains(e.target))menu.open=false;
+    if(!menuPanel.hidden&&!menu.contains(e.target))setMenu(false);
     var link=e.target.closest('a[href^="#"]');
     if(link&&publicDialogs.includes(link.hash.substring(1))){
       e.preventDefault();
@@ -49,5 +53,7 @@
     location.href='mailto:noticias.foro.informativo@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   });
   openHash();
+  // Auth is independent of the public monitor and legal dialogs.
+  import('./auth.js?v=0.1.2').then(function(auth){auth.initAccount({setMenu:setMenu,menuPanel:menuPanel});}).catch(function(){document.getElementById('accountMain').disabled=true;document.getElementById('accountStatus').textContent='Autenticación no disponible. Recarga la página.';document.getElementById('accountStatus').hidden=false;});
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.warn('SCaD NEWS: service worker no disponible',e);});});
 })();

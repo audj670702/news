@@ -11,24 +11,35 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.1.1">
-<script defer src="./js/app.js?v=0.1.1"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.1.2">
+<script defer src="./js/app.js?v=0.1.2"></script>
 </head>
 <body>
 <header class="topbar">
 <a class="brand" href="./" aria-label="SCaD NEWS, inicio"><img src="./assets/logo.png" alt="SCaD NEWS · Gestión informativa" width="640" height="360"></a>
 <div class="actions">
 <button type="button" id="install" class="button secondary" hidden>Instalar app</button>
-<details id="publicMenu" class="public-menu">
-<summary class="button" aria-label="Abrir menú">Menú <span aria-hidden="true">▾</span></summary>
-<nav aria-label="Menú SCaD NEWS" class="menu-panel">
-<a href="https://www.scad.mx/panel-mrd">Acceso de personal</a>
-<hr>
-<button type="button" data-dialog="contacto">Contacto</button>
-<a href="#privacidad">Política de privacidad</a>
-<a href="#condiciones">Condiciones de servicio</a>
+<div id="publicMenu" class="public-menu">
+<div class="account-split">
+<button id="accountMain" class="button account-main" type="button"><span id="loginFace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5"/></svg><span>Iniciar sesión</span></span><span id="accountFace" hidden><span class="avatar" id="accountAvatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span id="accountName"></span></span></button>
+<button id="accountToggle" class="button account-toggle" type="button" aria-expanded="false" aria-controls="accountMenu" aria-label="Desplegar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<nav id="accountMenu" aria-label="Menú SCaD NEWS" class="menu-panel" hidden>
+<div id="identityMenu" class="identity-menu" hidden><span class="avatar" id="menuAvatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><div><strong id="menuName"></strong><span id="menuEmail"></span></div></div>
+<div id="staffActions" hidden>
+<a data-access="registrar" href="https://www.scad.mx/panel-mrd?acceso=registrar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5v18h14v-9M16 3v6m-3-3h6"/></svg>Registrar nota</a>
+<a data-access="editar" href="https://www.scad.mx/panel-mrd?acceso=editar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg>Editar nota</a>
+<a data-access="realizacion" href="https://www.scad.mx/panel-mrd?acceso=realizacion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Realización</a>
+<a data-access="panel" href="https://www.scad.mx/panel-mrd?acceso=panel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg>Panel</a>
+</div>
+<p id="accountStatus" class="account-status" role="status" hidden></p>
+<button id="logout" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m4-13 5 5-5 5m5-5H9"/></svg>Cerrar sesión</button>
+<hr id="staffDivider" hidden>
+<button type="button" data-dialog="contacto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Contacto</button>
+<a href="#privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Política de privacidad</a>
+<a href="#condiciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8m-8 4h8"/></svg>Condiciones de servicio</a>
 </nav>
-</details>
+</div>
 </div>
 </header>
 <main>
@@ -37,7 +48,7 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.1.1</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.1.2</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
 <dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
 <div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>

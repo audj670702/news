@@ -1,6 +1,6 @@
 /* Exclusivamente interfaz pública. No almacena la señal ni las sesiones. */
-const CACHE='scad-news-v0.1.1';
-const SHELL=['./','./index.html','./css/app.css?v=0.1.1','./js/app.js?v=0.1.1','./assets/logo.png','./assets/icon-180.png','./assets/icon-192.png','./assets/icon-512.png','./manifest.webmanifest'];
+const CACHE='scad-news-v0.1.2';
+const SHELL=['./','./index.html','./css/app.css?v=0.1.2','./js/app.js?v=0.1.2','./js/auth.js?v=0.1.2','./assets/logo.png','./assets/icon-180.png','./assets/icon-192.png','./assets/icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('scad-news-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
