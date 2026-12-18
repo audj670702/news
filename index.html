@@ -11,15 +11,24 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.1.0">
-<script defer src="./js/app.js?v=0.1.0"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.1.1">
+<script defer src="./js/app.js?v=0.1.1"></script>
 </head>
 <body>
 <header class="topbar">
 <a class="brand" href="./" aria-label="SCaD NEWS, inicio"><img src="./assets/logo.png" alt="SCaD NEWS · Gestión informativa" width="640" height="360"></a>
 <div class="actions">
 <button type="button" id="install" class="button secondary" hidden>Instalar app</button>
-<a class="button" href="https://www.scad.mx/panel-mrd">Acceso MRD</a>
+<details id="publicMenu" class="public-menu">
+<summary class="button" aria-label="Abrir menú">Menú <span aria-hidden="true">▾</span></summary>
+<nav aria-label="Menú SCaD NEWS" class="menu-panel">
+<a href="https://www.scad.mx/panel-mrd">Acceso de personal</a>
+<hr>
+<button type="button" data-dialog="contacto">Contacto</button>
+<a href="#privacidad">Política de privacidad</a>
+<a href="#condiciones">Condiciones de servicio</a>
+</nav>
+</details>
 </div>
 </header>
 <main>
@@ -28,7 +37,59 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.1.0</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.1.1</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
+<dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
+<div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
+<p>Escríbenos para consultas o para compartir información con la redacción.</p>
+<p class="contact-address"><a href="mailto:noticias.foro.informativo@gmail.com">noticias.foro.informativo@gmail.com</a></p>
+<a class="button secondary" href="mailto:noticias.foro.informativo@gmail.com?subject=SCaD%20NEWS%20%C2%B7%20Contacto">Escribir correo</a>
+<hr>
+<h3>Enviar información para revisión editorial</h3>
+<p>Antes de enviar material informativo, consulta nuestra <a href="#privacidad">Política de privacidad</a> y las <a href="#condiciones">Condiciones de servicio</a>.</p>
+<label class="consent"><input id="editorialConsent" type="checkbox"> <span>He leído la Política de privacidad y acepto las Condiciones de servicio de SCaD NEWS para el envío de material informativo.</span></label>
+<button type="button" id="sendMaterial" class="button" disabled>Enviar información por correo</button>
+<p class="legal-note">Se abrirá tu aplicación de correo. El envío y los archivos adjuntos los decides tú; no se enviará nada automáticamente.</p>
+</dialog>
+<dialog id="privacidad" class="legal-dialog" aria-labelledby="privacyTitle">
+<div class="dialog-title"><h2 id="privacyTitle">Política de privacidad</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
+<p class="legal-note">SCaD NEWS · Actualización: 17 de diciembre de 2026</p>
+<h3>1. Responsable y alcance</h3>
+<p>JM OPERADOR INTEGRAL EN SERVICIOS Y SOLUCIONES, S.A. DE C.V. es responsable del tratamiento de los datos personales recabados directamente mediante SCaD NEWS en los casos que corresponda. Este aviso específico complementa el <a href="https://www.scad.mx/politica-de-privacidad" target="_blank" rel="noopener noreferrer">aviso integral de privacidad de SCaD</a>, que contiene los datos de identificación y domicilio del responsable, así como las disposiciones generales aplicables.</p>
+<h3>2. Información tratada</h3>
+<p>Podemos tratar nombre, correo, teléfono y otros datos de contacto proporcionados voluntariamente; datos de cuenta, permisos, registros de actividad y datos técnicos; textos, imágenes, audios, videos, documentos y enlaces enviados a la redacción, así como sus metadatos. No solicitamos datos personales sensibles para el envío ordinario de información. Evita enviar datos sensibles o privados innecesarios y obtén las autorizaciones necesarias de terceros.</p>
+<h3>3. Finalidades</h3>
+<p>Utilizamos los datos necesarios para recibir comunicaciones, identificar y contactar fuentes, verificar y clasificar materiales, gestionar cuentas y accesos, atender solicitudes, proteger el servicio y cumplir obligaciones legales. Cuando el usuario remite material con fines informativos y existe autorización o fundamento legal suficiente, podrá emplearse en procesamiento editorial, producción, publicación, transmisión y distribución por los medios de SCaD NEWS y sus canales informativos.</p>
+<p>Los datos de contacto de la fuente no se destinan automáticamente a difusión pública; se distinguirán del contenido autorizado para publicación. Las finalidades adicionales o las transferencias que requieran consentimiento se informarán y autorizarán conforme a la ley. No se utilizarán los datos personales para fines publicitarios adicionales sin la autorización correspondiente.</p>
+<h3>4. Servicios tecnológicos y divulgación</h3>
+<p>Podrán intervenir proveedores de alojamiento, correo, almacenamiento, autenticación y reproducción audiovisual, incluidos Wix y Google, para las tareas necesarias del servicio. Los materiales y datos que legítimamente formen parte de una pieza informativa podrán aparecer en sitios, redes, medios digitales y transmisiones accesibles al público, de acuerdo con sus finalidades y las autorizaciones aplicables. El tratamiento de los datos obtenidos mediante servicios de Google se sujeta también a sus políticas y al aviso integral de SCaD.</p>
+<h3>5. Conservación y seguridad</h3>
+<p>La información se conserva durante el tiempo necesario para las finalidades informadas, la gestión editorial, las obligaciones legales y la atención de solicitudes. No garantizamos almacenamiento indefinido ni recuperación de materiales. Se adoptan medidas razonables de protección; la difusión pública legítima puede generar copias fuera del control de SCaD NEWS.</p>
+<h3>6. Derechos ARCO, revocación y limitación de uso</h3>
+<p>Puedes solicitar acceso, rectificación, cancelación u oposición, revocar el consentimiento o limitar el uso y divulgación de tus datos cuando proceda. Escribe a <a href="mailto:logcontrol@scad.mx">logcontrol@scad.mx</a>, indicando nombre, medio de respuesta, solicitud y datos involucrados; podrán solicitarse elementos para acreditar identidad o representación. Se atenderá conforme a los requisitos y plazos legales. Consulta el aviso integral para las disposiciones generales.</p>
+<h3>7. Tecnologías y modificaciones</h3>
+<p>La app y sus reproductores pueden utilizar tecnologías de almacenamiento local y servicios de terceros para funcionamiento, seguridad y reproducción. Las tecnologías de terceros se sujetan a sus respectivas políticas. Las actualizaciones de este aviso estarán disponibles en la app; se informarán por los medios pertinentes cuando corresponda.</p>
+<p><a href="#condiciones">Consultar las Condiciones de servicio</a></p>
+</dialog>
+<dialog id="condiciones" class="legal-dialog" aria-labelledby="termsTitle">
+<div class="dialog-title"><h2 id="termsTitle">Condiciones de servicio</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
+<p class="legal-note">SCaD NEWS · Actualización: 17 de diciembre de 2026</p>
+<h3>1. Objeto y aceptación</h3>
+<p>SCaD NEWS ofrece un servicio de recepción de información, procesamiento editorial y eventual publicación o transmisión de contenidos. Quien utiliza los medios previstos para enviar material con ese propósito acepta estas condiciones y reconoce haber leído la <a href="#privacidad">Política de privacidad</a>. La mera consulta pública de noticias o transmisiones no requiere aceptar estas condiciones de envío.</p>
+<h3>2. Uso responsable</h3>
+<p>Evita enviar información sensible, privada, ilícita, deliberadamente falsa, difamatoria, discriminatoria o que atente contra la seguridad, dignidad, privacidad o integridad de las personas. No compartas datos innecesarios de menores, credenciales, documentos de identidad ni material protegido o de terceros sin la autorización correspondiente. Señala las reservas de confidencialidad antes de compartir información que no esté destinada a difusión pública.</p>
+<h3>3. Revisión e independencia editorial</h3>
+<p>Todo material remitido para publicación o transmisión está sujeto a revisión, verificación, selección y valoración editorial. SCaD NEWS podrá reservar, adaptar, resumir, editar, rechazar o retirar materiales conforme a sus criterios editoriales y obligaciones legales. No se asume compromiso de publicación, transmisión, formato, medio, fecha, horario, cobertura o continuidad.</p>
+<h3>4. Autorización de uso y gratuidad</h3>
+<p>Al enviar voluntariamente información para su difusión, el remitente autoriza, respecto de los materiales que legítimamente pueda aportar, su reproducción, procesamiento, edición, adaptación, publicación, transmisión y distribución no exclusiva en los formatos y medios informativos de SCaD NEWS y sus canales de difusión, dentro del alcance de la autorización y de la legislación aplicable. No se transfiere la titularidad de los derechos de autor por el solo envío; se respetan los derechos morales y demás derechos irrenunciables.</p>
+<p>El envío, revisión, procesamiento o eventual difusión de material voluntariamente aportado no genera por sí mismo un compromiso de honorarios, pago, regalías o compensación a cargo de SCaD NEWS, salvo un acuerdo expreso distinto o los derechos que no puedan excluirse conforme a la ley. Si el remitente no tiene facultades para autorizar el uso, deberá abstenerse de enviar el material para difusión.</p>
+<h3>5. Conservación del material</h3>
+<p>No se garantiza la persistencia, almacenamiento permanente, devolución ni recuperación de la información o archivos enviados. Conserva tus propios originales. La conservación o eliminación se sujetará a las finalidades informadas, obligaciones legales y derechos aplicables.</p>
+<h3>6. Disponibilidad, correcciones y contacto</h3>
+<p>El servicio y los medios de transmisión pueden experimentar interrupciones o cambios. Las solicitudes de aclaración, corrección o revisión editorial podrán enviarse a <a href="mailto:noticias.foro.informativo@gmail.com">noticias.foro.informativo@gmail.com</a>. Las solicitudes sobre datos personales se tramitan por el canal de privacidad indicado en el aviso correspondiente.</p>
+<h3>7. Actualización</h3>
+<p>Las condiciones vigentes estarán disponibles en SCaD NEWS. Los cambios se aplicarán de forma prospectiva y se comunicarán o solicitarán nuevamente cuando corresponda. Nada de estas condiciones limita derechos que la legislación aplicable reconoce como irrenunciables.</p>
+<p><a href="#privacidad">Consultar la Política de privacidad</a></p>
+</dialog>
 </body>
 </html>
