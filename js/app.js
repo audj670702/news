@@ -1,4 +1,6 @@
-/* SCaD NEWS v0.1.1 · instalación PWA; reproducción delegada al monitor TVD. */
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.1.2';
+captureTokenFromHash();
+/* SCaD NEWS v0.1.2 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -51,3 +53,35 @@
   openHash();
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.warn('SCaD NEWS: service worker no disponible',e);});});
 })();
+const el=id=>document.getElementById(id);
+let checking=false;
+function signedOut(){el('login').hidden=false;el('identity').hidden=true;el('panelAccess').hidden=true;el('logout').hidden=true;el('avatar').removeAttribute('src');el('avatar').hidden=true;el('accountName').textContent='';}
+async function verify(){
+ if(checking)return;checking=true;el('retrySession').hidden=true;el('sessionStatus').textContent='';
+ signedOut();
+ try{
+ if(!hasToken())return;
+ el('login').hidden=true;el('sessionStatus').textContent='Verificando sesión…';
+ await refreshToken();
+ let token=authToken();
+ if(!token){if(!hasToken())return signedOut();throw Error('token');}
+ const context=t=>fetch(API_BASE+'/mrdPwaContext',{cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+t}});
+ let r=await context(token);
+ if(r.status===401){await refreshToken({force:true});token=authToken();if(token)r=await context(token);}
+ if(r.status===401||r.status===403){forgetSession();return signedOut();}
+ const d=await r.json();if(!r.ok||!d.ok||!d.nombreVisible)throw Error('context');
+ el('accountName').textContent=String(d.nombreVisible);
+ el('initials').textContent=String(d.nombreVisible).trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+ el('initials').hidden=false;
+ const avatar=d.avatarUrl||d.avatar||d.fotoPerfil;
+ if(typeof avatar==='string'){try{const u=new URL(avatar);if(u.protocol==='https:'){el('avatar').onload=()=>{el('avatar').hidden=false;el('initials').hidden=true;};el('avatar').onerror=()=>{el('avatar').hidden=true;el('initials').hidden=false;};el('avatar').src=u.href;}}catch(_){}}
+ el('login').hidden=true;el('identity').hidden=false;el('panelAccess').hidden=false;el('logout').hidden=false;
+ }catch(_){signedOut();el('sessionStatus').textContent='No fue posible verificar la sesión.';el('retrySession').hidden=false;}
+ finally{checking=false;if(el('retrySession').hidden)el('sessionStatus').textContent='';}
+}
+el('login').onclick=()=>{if(!startLogin())el('sessionStatus').textContent='Espera unos minutos antes de volver a iniciar sesión.';};
+el('logout').onclick=()=>{signedOut();logout();};
+el('retrySession').onclick=verify;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verify();});
+window.addEventListener('storage',e=>{if(e.key==='mrd.sys.token')verify();});
+verify();
