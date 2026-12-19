@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.2.0">
-<script type="module" src="./js/app.js?v=0.2.0"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.2.1">
+<script type="module" src="./js/app.js?v=0.2.1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -38,7 +38,7 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.0</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.1</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
 <dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
 <div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
@@ -95,20 +95,17 @@
 <dialog id="aportaciones" class="legal-dialog" aria-labelledby="aporteTitle">
 <div class="dialog-title"><h2 id="aporteTitle">Aportar información</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
 <p>Comparte información, documentos o material audiovisual con la redacción.</p>
-<p role="status" style="padding:12px;background:#eef2f6;color:#16344d;border-radius:8px">Módulo en integración. El envío directo todavía no está habilitado.</p>
+<p id="aporteStatus" role="status" style="padding:12px;background:#eef2f6;color:#16344d;border-radius:8px">Prueba de recepción exclusiva del administrador principal.</p>
 <form id="aporteForm">
 <fieldset disabled style="border:0;padding:0;margin:0;display:grid;gap:12px">
-<label>Identificación<select name="identificacion" style="display:block;width:100%;padding:9px"><option value="anonima">Anónima</option><option value="identificada">Identificada</option><option value="registrada">Usuario registrado</option></select></label>
-<label>Nombre (si corresponde)<input name="nombre" maxlength="200" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
-<label>Correo de contacto (opcional)<input name="correo" type="email" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
+<p>Identificación: cuenta SYS verificada.</p>
 <label>Título<input name="title" required maxlength="250" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
 <label>Descripción<textarea name="contenido" rows="5" maxlength="50000" style="display:block;width:100%;padding:9px;box-sizing:border-box"></textarea></label>
 <label>Ubicación (opcional)<input name="ubicacion" maxlength="1000" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
-<label>Archivos<input name="adjuntos" type="file" multiple accept="image/*,audio/*,video/mp4,video/quicktime,.pdf,.doc,.docx,.xls,.xlsx" style="display:block;width:100%"></label>
-<small>Videos de hasta 3 minutos. Para videos más largos, agrega una liga externa.</small>
+<small>La carga de archivos todavía no está habilitada.</small>
 <label>Liga externa<input name="enlace" type="url" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
 <label class="consent"><input type="checkbox" name="consentimiento" required> He leído la política de privacidad y acepto las condiciones de servicio.</label>
-<button type="button" class="button" disabled>Enviar aportación</button>
+<button type="submit" class="button">Enviar aportación</button>
 </fieldset>
 </form>
 <p><a href="#privacidad">Política de privacidad</a> · <a href="#condiciones">Condiciones de servicio</a></p>
