@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.9';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.10';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.9 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.10 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -135,10 +135,10 @@ el('promptOpen').onclick=()=>{pt.textContent=aporteForm.elements.contenido.value
 el('promptPlay').onclick=()=>{if(playing)pause();else{playing=true;promptIcon();last=0;pos=pt.scrollTop;frame=requestAnimationFrame(tick);}};
 el('promptReset').onclick=()=>{pos=0;pt.scrollTop=0;};
 el('promptSize').oninput=e=>pt.style.fontSize=e.target.value+'px';
-function release(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;el('promptCamera').srcObject=null;el('promptCamera').hidden=true;el('promptAudio').disabled=false;el('promptVideo').disabled=false;el('promptStop').disabled=true;el('promptFlip').disabled=false;}
+function release(){el('promptRecord').disabled=true;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;el('promptCamera').srcObject=null;el('promptCamera').hidden=true;el('promptAudio').disabled=false;el('promptVideo').disabled=false;el('promptStop').disabled=true;el('promptFlip').disabled=false;}
 let facing='environment';let preparedVideo=false, preparing=false, recordClock=0, recordStart=0;
-function clockStop(){clearInterval(recordClock);recordClock=0;}
-async function record(video){
+function clockStop(){clearInterval(recordClock);recordClock=0;el('promptRecIndicator').hidden=true;}
+async function record(video,start=false){
  if(preparing||rec)return;
  if(stream&&preparedVideo!==video){release();}
  if(!stream){
@@ -148,18 +148,19 @@ async function record(video){
  if(!prompt.open){release();return;}
  preparedVideo=video;
  if(video){const camera=el('promptCamera');camera.srcObject=null;camera.load();camera.srcObject=stream;camera.hidden=false;await camera.play();if(!prompt.open){release();return;}}
- el('promptStatus').textContent=video?('Cámara '+(stream.getVideoTracks()[0]?.getSettings().facingMode==='environment'?'trasera':stream.getVideoTracks()[0]?.getSettings().facingMode==='user'?'frontal':'lista')+'. Pulsa el icono de video para grabar.'):'Micrófono listo. Pulsa el icono de audio para grabar.';
- el('promptAudio').disabled=false;el('promptVideo').disabled=false;return;
+ el('promptStatus').textContent=video?('Cámara '+(stream.getVideoTracks()[0]?.getSettings().facingMode==='environment'?'trasera':stream.getVideoTracks()[0]?.getSettings().facingMode==='user'?'frontal':'lista')+'. Pulsa el círculo rojo para grabar.'):'Micrófono listo. Pulsa el círculo rojo para grabar.';
+ el('promptAudio').disabled=false;el('promptVideo').disabled=false;el('promptRecord').disabled=false;return;
  }catch(e){release();el('promptStatus').textContent='No fue posible preparar el dispositivo: '+(e.name||'Error');return;}finally{preparing=false;el('promptFlip').disabled=!!rec;}
  }
+ if(!start)return;
  try{
  chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
  rec.onstop=()=>{clockStop();const mime=rec.mimeType||(video?'video/webm':'audio/webm');const ext=mime.includes('mp4')?(video?'mp4':'m4a'):mime.includes('ogg')?'ogg':'webm';if(chunks.length){reportMedia.push(new File(chunks,'reporte-'+Date.now()+'.'+ext,{type:mime}));renderMedia();el('promptStatus').textContent='Grabación agregada localmente.';}else el('promptStatus').textContent='No se generó una grabación.';rec=null;release();};
  rec.onerror=()=>{clockStop();el('promptStatus').textContent='Error de grabación.';if(rec&&rec.state!=='inactive')rec.stop();else{rec=null;release();}};
- rec.start();el('promptFlip').disabled=true;el('promptAudio').disabled=true;el('promptVideo').disabled=true;el('promptStop').disabled=false;recordStart=Date.now();const update=()=>{const sec=Math.floor((Date.now()-recordStart)/1000);el('promptStatus').textContent='● Grabando '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};update();recordClock=setInterval(update,1000);
+ rec.start();el('promptRecord').disabled=true;el('promptRecIndicator').hidden=false;el('promptFlip').disabled=true;el('promptAudio').disabled=true;el('promptVideo').disabled=true;el('promptStop').disabled=false;recordStart=Date.now();const update=()=>{const sec=Math.floor((Date.now()-recordStart)/1000);el('promptRecTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');el('promptStatus').textContent='Grabando. Pulsa el cuadrado para detener.';};update();recordClock=setInterval(update,1000);
  }catch(e){rec=null;clockStop();release();el('promptStatus').textContent='No fue posible iniciar la grabación: '+(e.name||'Error');}
 }
-el('promptAudio').onclick=()=>record(false);el('promptVideo').onclick=()=>record(true);el('promptStop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop();};
+el('promptRecord').onclick=()=>{if(stream)record(preparedVideo,true);};el('promptAudio').onclick=()=>record(false);el('promptVideo').onclick=()=>record(true);el('promptStop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop();};
 el('promptClose').onclick=()=>prompt.close();prompt.addEventListener('close',()=>{pause();if(rec&&rec.state!=='inactive')rec.stop();else release();});
 const syncIdentity=()=>{el('reportName').textContent=el('accountName').textContent;const a=el('avatar');el('reportAvatar').hidden=a.hidden||!a.getAttribute('src');if(!el('reportAvatar').hidden)el('reportAvatar').src=a.src;};new MutationObserver(syncIdentity).observe(el('identity'),{subtree:true,childList:true,attributes:true});syncIdentity();
 
