@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.3';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.4';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.3 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.4 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -97,7 +97,7 @@ verify();
 const aporteForm=el('aporteForm');
 let lastPayload='', requestId='';
 aporteForm.addEventListener('submit',async e=>{
- e.preventDefault();if(aporteBusy||aporteForm.querySelector('fieldset').disabled)return;
+ e.preventDefault();if(reportMedia.length){el('aporteStatus').textContent='Retira los adjuntos locales antes de enviar. Su almacenamiento todavía no está habilitado.';return;}if(aporteBusy||aporteForm.querySelector('fieldset').disabled)return;
  const f=new FormData(aporteForm), status=el('aporteStatus');
  const data={title:String(f.get('title')||'').trim(),contenido:String(f.get('contenido')||'').trim(),comentarios:String(f.get('comentarios')||'').trim(),enlace:String(f.get('enlace')||'').trim(),consentimiento:true};
  if(!data.title||(!data.contenido&&!data.enlace)||!data.consentimiento){status.textContent='Completa el título y la redacción o liga.';return;}
@@ -110,3 +110,21 @@ aporteForm.addEventListener('submit',async e=>{
  }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='REPORTS_SUSPENDED'?'El envío de reportes está suspendido para tu cuenta.':'Reintenta sin modificar los datos.');}
  finally{aporteBusy=false;await verify();}
 });
+
+const reportMedia=[];
+const mediaInput=el('reportFiles');
+function renderMedia(){const host=el('reportAttachments');host.replaceChildren();reportMedia.forEach((f,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;overflow-wrap:anywhere';const label=document.createElement('span');label.textContent=f.name+' · '+Math.ceil(f.size/1024)+' KB';const remove=document.createElement('button');remove.type='button';remove.textContent='Quitar';remove.onclick=()=>{reportMedia.splice(i,1);renderMedia();};row.append(label,remove);host.append(row);});}
+document.querySelectorAll('[data-media]').forEach(b=>b.onclick=()=>{mediaInput.accept=b.dataset.media;mediaInput.click();});
+mediaInput.onchange=()=>{reportMedia.push(...mediaInput.files);mediaInput.value='';renderMedia();};
+const prompt=el('promptDialog'),pt=el('promptText');let playing=false,frame=0,last=0,pos=0,stream=null,rec=null,chunks=[],closing=false;
+function tick(t){if(!playing)return;if(last)pos+=Math.min(t-last,100)*Number(el('promptSpeed').value)/1000;last=t;pt.scrollTop=pos;if(pt.scrollTop>=pt.scrollHeight-pt.clientHeight){playing=false;return;}frame=requestAnimationFrame(tick);}
+function pause(){playing=false;cancelAnimationFrame(frame);last=0;}
+el('promptOpen').onclick=()=>{pt.textContent=aporteForm.elements.contenido.value;if(!pt.textContent.trim()){el('aporteStatus').textContent='Escribe la redacción antes de abrir el teleprompter.';return;}pos=0;pt.scrollTop=0;el('promptStatus').textContent='';closing=false;prompt.showModal();};
+el('promptPlay').onclick=()=>{if(playing)pause();else{playing=true;last=0;pos=pt.scrollTop;frame=requestAnimationFrame(tick);}};
+el('promptReset').onclick=()=>{pos=0;pt.scrollTop=0;};
+el('promptSize').oninput=e=>pt.style.fontSize=e.target.value+'px';
+function release(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;el('promptCamera').srcObject=null;el('promptCamera').hidden=true;el('promptAudio').disabled=false;el('promptVideo').disabled=false;el('promptStop').disabled=true;}
+async function record(video){if(rec||stream)return;el('promptAudio').disabled=true;el('promptVideo').disabled=true;try{if(!navigator.mediaDevices||!window.MediaRecorder)throw Error('unsupported');stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:'user'}:false});if(!prompt.open){release();return;}if(video){el('promptCamera').srcObject=stream;el('promptCamera').hidden=false;await el('promptCamera').play();}chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{const mime=rec.mimeType|| (video?'video/webm':'audio/webm');const ext=mime.includes('mp4')?'mp4':mime.includes('ogg')?'ogg':'webm';if(chunks.length){reportMedia.push(new File(chunks,'reporte-'+Date.now()+'.'+ext,{type:mime}));renderMedia();}rec=null;release();el('promptStatus').textContent='Grabación agregada localmente.';};rec.start();el('promptStop').disabled=false;el('promptStatus').textContent='Grabando…';}catch(e){rec=null;release();el('promptStatus').textContent='No fue posible iniciar la cámara o el micrófono.';}}
+el('promptAudio').onclick=()=>record(false);el('promptVideo').onclick=()=>record(true);el('promptStop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop();};
+el('promptClose').onclick=()=>prompt.close();prompt.addEventListener('close',()=>{pause();if(rec&&rec.state!=='inactive')rec.stop();else release();});
+const syncIdentity=()=>{el('reportName').textContent=el('accountName').textContent;const a=el('avatar');el('reportAvatar').hidden=a.hidden||!a.getAttribute('src');if(!el('reportAvatar').hidden)el('reportAvatar').src=a.src;};new MutationObserver(syncIdentity).observe(el('identity'),{subtree:true,childList:true,attributes:true});syncIdentity();
