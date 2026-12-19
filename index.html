@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.2.2">
-<script type="module" src="./js/app.js?v=0.2.2"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.2.3">
+<script type="module" src="./js/app.js?v=0.2.3"></script>
 </head>
 <body>
 <header class="topbar">
@@ -38,7 +38,7 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.2</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.3</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
 <dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
 <div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
@@ -94,23 +94,16 @@
 </dialog>
 <dialog id="aportaciones" class="legal-dialog" aria-labelledby="aporteTitle">
 <div class="dialog-title"><h2 id="aporteTitle">Nuevo reporte</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
-<p>Comparte información, documentos o material audiovisual con la redacción.</p>
-<p id="aporteStatus" role="status" style="padding:12px;background:#eef2f6;color:#16344d;border-radius:8px">Prueba de recepción exclusiva del administrador principal.</p>
-<form id="aporteForm">
-<fieldset disabled style="border:0;padding:0;margin:0;display:grid;gap:12px">
-<p>Identificación: cuenta SYS verificada.</p>
-<label>Título<input name="title" required maxlength="250" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
-<label>Descripción<textarea name="contenido" rows="5" maxlength="50000" style="display:block;width:100%;padding:9px;box-sizing:border-box"></textarea></label>
-<label>Ubicación (opcional)<input name="ubicacion" maxlength="1000" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
-<small>La carga de archivos todavía no está habilitada.</small>
-<label>Liga externa<input name="enlace" type="url" style="display:block;width:100%;padding:9px;box-sizing:border-box"></label>
-<label class="consent"><input type="checkbox" name="consentimiento" required> He leído la política de privacidad y acepto las condiciones de servicio.</label>
+<p id="aporteStatus" role="status">Recepción piloto de texto y ligas.</p>
+<form id="aporteForm"><fieldset disabled style="border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0">
+<input name="title" aria-label="Título del reporte" placeholder="Título del reporte" required maxlength="250" style="width:100%;padding:10px;box-sizing:border-box">
+<textarea name="contenido" aria-label="Redacción de tu reporte" placeholder="Redacción de tu reporte" rows="7" maxlength="50000" style="width:100%;padding:12px;box-sizing:border-box;background:#edf3f9;border:1px solid #91adc6;border-radius:8px;font:16px system-ui"></textarea>
+<textarea name="comentarios" aria-label="Comentarios" placeholder="Comentarios (opcional)" rows="2" maxlength="5000" style="width:100%;padding:9px;box-sizing:border-box;font:13px system-ui"></textarea>
+<input name="enlace" aria-label="Liga externa" placeholder="Liga externa (opcional)" type="url" style="width:100%;padding:9px;box-sizing:border-box">
+<small>Foto, video, audio, archivos y teleprompter: pendientes de habilitación.</small>
+<p class="legal-note">Al enviar el reporte, reconoces haber leído la <a href="./#privacidad" target="_blank" rel="noopener">Política de privacidad</a> y aceptas las <a href="./#condiciones" target="_blank" rel="noopener">Condiciones de servicio</a>.</p>
 <button type="submit" class="button">Enviar reporte</button>
-</fieldset>
-</form>
-<p><a href="#privacidad">Política de privacidad</a> · <a href="#condiciones">Condiciones de servicio</a></p>
-<p>Los usuarios registrados podrán recibir un folio y recuperar sus aportaciones cuando el servicio esté habilitado.</p>
-<p><a href="#contacto">Por ahora, utiliza el envío por correo.</a></p>
+</fieldset></form>
 </dialog>
 </body>
 </html>
