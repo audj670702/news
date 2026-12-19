@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.13';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.14';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.13 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.14 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -100,8 +100,10 @@ const fileIds=new WeakMap();
 const CHUNK=262144;
 async function reportCall(data){
  await refreshToken();const token=authToken();if(!token)throw Error('AUTH_REQUIRED');
- const r=await fetch(API_BASE+'/mrdReporte',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)});
- const d=await r.json();if(!r.ok||d.ok!==true)throw Error(d.code||'RECEPTION_ERROR');return d;
+ const send=t=>fetch(API_BASE+'/mrdReporte',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ let r=await send(token),d=await r.json();
+ if(r.status===401||d.code==='AUTH_REQUIRED'){await refreshToken({force:true});const renewed=authToken();if(renewed){r=await send(renewed);d=await r.json();}}
+ if(!r.ok||d.ok!==true)throw Error((d.code||'RECEPTION_ERROR')+(d.code==='AUTH_REQUIRED'?' · HTTP '+r.status+' · '+(data.operacion||'registro'):''));return d;
 }
 function mediaType(f){return (f.type||({mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',mp4:'video/mp4',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',webp:'image/webp',webm:'video/webm',pdf:'application/pdf',txt:'text/plain',aac:'audio/aac',ogg:'audio/ogg'}[f.name.split('.').pop().toLowerCase()])||'application/octet-stream').split(';')[0];}
 async function uploadFile(f,id,req,status,index,total){
