@@ -51,7 +51,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 #promptDialog #promptCamera{max-height:19dvh}
 }
 
-/* 0.2.12 · stable preview and landscape stage */
+/* 0.2.13 · stable preview and landscape stage */
 #promptDialog .prompt-stage{display:grid;gap:10px;min-width:0}
 #promptDialog #promptCamera{display:block;width:100%;height:24dvh;max-height:none;min-width:0;object-fit:contain;margin:0}
 #promptDialog #promptCamera[hidden]{display:none}
