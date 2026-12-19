@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.0';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.1';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.0 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.1 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -54,8 +54,8 @@ captureTokenFromHash();
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.warn('SCaD NEWS: service worker no disponible',e);});});
 })();
 const el=id=>document.getElementById(id);
-let checking=false;
-function signedOut(){el('login').hidden=false;el('identity').hidden=true;el('panelAccess').hidden=true;el('logout').hidden=true;el('avatar').removeAttribute('src');el('avatar').hidden=true;el('accountName').textContent='';}
+let checking=false, aporteBusy=false;
+function signedOut(){el('aporteForm').querySelector('fieldset').disabled=true;el('login').hidden=false;el('identity').hidden=true;el('panelAccess').hidden=true;el('logout').hidden=true;el('avatar').removeAttribute('src');el('avatar').hidden=true;el('accountName').textContent='';}
 async function verify(){
  if(checking)return;checking=true;el('retrySession').hidden=true;el('sessionStatus').textContent='';
  signedOut();
@@ -75,7 +75,7 @@ async function verify(){
  el('initials').hidden=false;
  const avatar=d.avatarUrl||d.avatar||d.fotoPerfil;
  if(typeof avatar==='string'){try{const u=new URL(avatar);if(u.protocol==='https:'){el('avatar').onload=()=>{el('avatar').hidden=false;el('initials').hidden=true;};el('avatar').onerror=()=>{el('avatar').hidden=true;el('initials').hidden=false;};el('avatar').src=u.href;}}catch(_){}}
- el('login').hidden=true;el('identity').hidden=false;el('panelAccess').hidden=d.accesos?.panel!==true;el('logout').hidden=false;
+ el('login').hidden=true;el('identity').hidden=false;el('panelAccess').hidden=d.accesos?.panel!==true;el('aporteForm').querySelector('fieldset').disabled=d.accesos?.panel!==true||aporteBusy;el('logout').hidden=false;
  }catch(_){signedOut();el('sessionStatus').textContent='No fue posible verificar la sesión.';el('retrySession').hidden=false;}
  finally{checking=false;if(el('retrySession').hidden)el('sessionStatus').textContent='';}
 }
@@ -85,3 +85,20 @@ el('retrySession').onclick=verify;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verify();});
 window.addEventListener('storage',e=>{if(e.key==='mrd.sys.token')verify();});
 verify();
+
+const aporteForm=el('aporteForm');
+let lastPayload='', requestId='';
+aporteForm.addEventListener('submit',async e=>{
+ e.preventDefault();if(aporteBusy||aporteForm.querySelector('fieldset').disabled)return;
+ const f=new FormData(aporteForm), status=el('aporteStatus');
+ const data={title:String(f.get('title')||'').trim(),contenido:String(f.get('contenido')||'').trim(),ubicacion:String(f.get('ubicacion')||'').trim(),enlace:String(f.get('enlace')||'').trim(),consentimiento:f.get('consentimiento')==='on'};
+ if(!data.title||(!data.contenido&&!data.enlace)||!data.consentimiento){status.textContent='Completa el título, contenido o liga y consentimiento.';return;}
+ const serialized=JSON.stringify(data);if(serialized!==lastPayload){requestId=crypto.randomUUID();lastPayload=serialized;}
+ aporteBusy=true;aporteForm.querySelector('fieldset').disabled=true;status.textContent='Enviando…';
+ try{await refreshToken();const token=authToken();if(!token)throw Error('AUTH_REQUIRED');
+ const r=await fetch(API_BASE+'/mrdAportacion',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,requestId})});
+ const d=await r.json();if(!r.ok||d.ok!==true||typeof d.folio!=='string')throw Error(d.code||'RECEPTION_ERROR');
+ status.textContent='Aportación recibida. Folio: '+d.folio;aporteForm.reset();lastPayload='';requestId='';
+ }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='PILOT_ONLY'?'Acceso reservado al administrador principal.':'Reintenta sin modificar los datos.');}
+ finally{aporteBusy=false;await verify();}
+});
