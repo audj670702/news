@@ -50,3 +50,15 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 #promptDialog #promptText{height:34dvh}
 #promptDialog #promptCamera{max-height:19dvh}
 }
+
+/* 0.2.8 · stable preview and landscape stage */
+#promptDialog .prompt-stage{display:grid;gap:10px;min-width:0}
+#promptDialog #promptCamera{display:block;width:100%;height:24dvh;max-height:none;min-width:0;object-fit:contain;margin:0}
+#promptDialog #promptCamera[hidden]{display:none}
+@media(orientation:landscape) and (min-width:560px){
+#promptDialog .prompt-stage:has(#promptCamera:not([hidden])){grid-template-columns:minmax(0, 42fr) minmax(0, 58fr);align-items:stretch}
+#promptDialog #promptCamera,#promptDialog #promptText{width:100%;height:clamp(100px,calc(94dvh - 124px),65dvh);max-height:none;min-width:0}
+#promptDialog .prompt-header{margin-bottom:5px}
+#promptDialog .prompt-toolbar{margin-top:7px}
+#promptDialog #promptStatus{margin-top:5px}
+}
