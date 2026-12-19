@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.1';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.2';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.1 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.2 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -19,6 +19,8 @@ captureTokenFromHash();
   var menu=document.getElementById('publicMenu'),publicDialogs=['contacto','privacidad','condiciones','aportaciones'];
   function showPublic(id){
     if(publicDialogs.indexOf(id)<0)return;
+    if(id==='aportaciones'&&!document.body.classList.contains('session-active')){document.getElementById('reportMenu').open=true;menu.open=false;history.replaceState(null,'',location.pathname+location.search);return;}
+    document.getElementById('reportMenu').open=false;
     menu.open=false;
     publicDialogs.forEach(function(key){var d=document.getElementById(key);if(d.open&&key!==id)d.close();});
     var target=document.getElementById(id);
@@ -55,7 +57,7 @@ captureTokenFromHash();
 })();
 const el=id=>document.getElementById(id);
 let checking=false, aporteBusy=false;
-function signedOut(){el('aporteForm').querySelector('fieldset').disabled=true;el('login').hidden=false;el('identity').hidden=true;el('panelAccess').hidden=true;el('logout').hidden=true;el('avatar').removeAttribute('src');el('avatar').hidden=true;el('accountName').textContent='';}
+function signedOut(){document.body.classList.remove('session-active');el('reportGuest').hidden=false;el('reportMember').hidden=true;el('accountEmail').hidden=true;el('accountEmail').textContent='';el('profilePending').hidden=true;el('aporteForm').querySelector('fieldset').disabled=true;el('login').hidden=false;el('identity').hidden=true;el('panelAccess').hidden=true;el('logout').hidden=true;el('avatar').removeAttribute('src');el('avatar').hidden=true;el('accountName').textContent='';}
 async function verify(){
  if(checking)return;checking=true;el('retrySession').hidden=true;el('sessionStatus').textContent='';
  signedOut();
@@ -70,7 +72,7 @@ async function verify(){
  if(r.status===401){await refreshToken({force:true});token=authToken();if(token)r=await context(token);}
  if(r.status===401||r.status===403){forgetSession();return signedOut();}
  const d=await r.json();if(!r.ok||!d.ok||!d.nombreVisible)throw Error('context');
- el('accountName').textContent=String(d.nombreVisible);
+ document.body.classList.add('session-active');el('reportGuest').hidden=true;el('reportMember').hidden=false;el('accountEmail').textContent=String(d.email||d.correo||'');el('accountEmail').hidden=!el('accountEmail').textContent;el('profilePending').hidden=false;el('accountName').textContent=String(d.nombreVisible);
  el('initials').textContent=String(d.nombreVisible).trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
  el('initials').hidden=false;
  const avatar=d.avatarUrl||d.avatar||d.fotoPerfil;
@@ -79,6 +81,12 @@ async function verify(){
  }catch(_){signedOut();el('sessionStatus').textContent='No fue posible verificar la sesión.';el('retrySession').hidden=false;}
  finally{checking=false;if(el('retrySession').hidden)el('sessionStatus').textContent='';}
 }
+const reportMenu=el('reportMenu');
+el('reportAction').onclick=()=>{if(document.body.classList.contains('session-active')){reportMenu.open=false;location.hash='aportaciones';if(!el('aportaciones').open)el('aportaciones').showModal();}else reportMenu.open=!reportMenu.open;};
+document.querySelector('[data-report-login]').onclick=()=>el('login').click();
+document.addEventListener('click',e=>{if(!e.target.closest('.report-split'))reportMenu.open=false;});
+reportMenu.addEventListener('toggle',()=>{if(reportMenu.open)el('publicMenu').open=false;});
+el('publicMenu').addEventListener('toggle',()=>{if(el('publicMenu').open)reportMenu.open=false;});
 el('login').onclick=()=>{if(!startLogin())el('sessionStatus').textContent='Espera unos minutos antes de volver a iniciar sesión.';};
 el('logout').onclick=()=>{signedOut();logout();};
 el('retrySession').onclick=verify;
@@ -98,7 +106,7 @@ aporteForm.addEventListener('submit',async e=>{
  try{await refreshToken();const token=authToken();if(!token)throw Error('AUTH_REQUIRED');
  const r=await fetch(API_BASE+'/mrdAportacion',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,requestId})});
  const d=await r.json();if(!r.ok||d.ok!==true||typeof d.folio!=='string')throw Error(d.code||'RECEPTION_ERROR');
- status.textContent='Aportación recibida. Folio: '+d.folio;aporteForm.reset();lastPayload='';requestId='';
+ status.textContent='Reporte recibido. Folio: '+d.folio;aporteForm.reset();lastPayload='';requestId='';
  }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='PILOT_ONLY'?'Acceso reservado al administrador principal.':'Reintenta sin modificar los datos.');}
  finally{aporteBusy=false;await verify();}
 });
