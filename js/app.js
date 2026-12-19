@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.4';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.5';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.4 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.5 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -117,10 +117,10 @@ function renderMedia(){const host=el('reportAttachments');host.replaceChildren()
 document.querySelectorAll('[data-media]').forEach(b=>b.onclick=()=>{mediaInput.accept=b.dataset.media;mediaInput.click();});
 mediaInput.onchange=()=>{reportMedia.push(...mediaInput.files);mediaInput.value='';renderMedia();};
 const prompt=el('promptDialog'),pt=el('promptText');let playing=false,frame=0,last=0,pos=0,stream=null,rec=null,chunks=[],closing=false;
-function tick(t){if(!playing)return;if(last)pos+=Math.min(t-last,100)*Number(el('promptSpeed').value)/1000;last=t;pt.scrollTop=pos;if(pt.scrollTop>=pt.scrollHeight-pt.clientHeight){playing=false;return;}frame=requestAnimationFrame(tick);}
-function pause(){playing=false;cancelAnimationFrame(frame);last=0;}
+function tick(t){if(!playing)return;if(last)pos+=Math.min(t-last,100)*Number(el('promptSpeed').value)/1000;last=t;pt.scrollTop=pos;if(pt.scrollTop>=pt.scrollHeight-pt.clientHeight){pause();return;}frame=requestAnimationFrame(tick);}
+function promptIcon(){const b=el('promptPlay');b.setAttribute('aria-label',playing?'Pausar':'Reproducir');b.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6z M14 5h4v14h-4z':'M8 5v14l12-7z');}function pause(){playing=false;cancelAnimationFrame(frame);last=0;promptIcon();}
 el('promptOpen').onclick=()=>{pt.textContent=aporteForm.elements.contenido.value;if(!pt.textContent.trim()){el('aporteStatus').textContent='Escribe la redacción antes de abrir el teleprompter.';return;}pos=0;pt.scrollTop=0;el('promptStatus').textContent='';closing=false;prompt.showModal();};
-el('promptPlay').onclick=()=>{if(playing)pause();else{playing=true;last=0;pos=pt.scrollTop;frame=requestAnimationFrame(tick);}};
+el('promptPlay').onclick=()=>{if(playing)pause();else{playing=true;promptIcon();last=0;pos=pt.scrollTop;frame=requestAnimationFrame(tick);}};
 el('promptReset').onclick=()=>{pos=0;pt.scrollTop=0;};
 el('promptSize').oninput=e=>pt.style.fontSize=e.target.value+'px';
 function release(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;el('promptCamera').srcObject=null;el('promptCamera').hidden=true;el('promptAudio').disabled=false;el('promptVideo').disabled=false;el('promptStop').disabled=true;}
