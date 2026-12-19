@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.12';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.13';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.12 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.13 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -90,24 +90,51 @@ el('publicMenu').addEventListener('toggle',()=>{if(el('publicMenu').open)reportM
 el('login').onclick=()=>{if(!startLogin())el('sessionStatus').textContent='Espera unos minutos antes de volver a iniciar sesión.';};
 el('logout').onclick=()=>{signedOut();logout();};
 el('retrySession').onclick=verify;
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!el('promptDialog').open)verify();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!el('promptDialog').open&&!aporteBusy)verify();});
 window.addEventListener('storage',e=>{if(e.key==='mrd.sys.token')verify();});
 verify();
 
 const aporteForm=el('aporteForm');
 let lastPayload='', requestId='';
+const fileIds=new WeakMap();
+const CHUNK=262144;
+async function reportCall(data){
+ await refreshToken();const token=authToken();if(!token)throw Error('AUTH_REQUIRED');
+ const r=await fetch(API_BASE+'/mrdReporte',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const d=await r.json();if(!r.ok||d.ok!==true)throw Error(d.code||'RECEPTION_ERROR');return d;
+}
+function mediaType(f){return (f.type||({mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',mp4:'video/mp4',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',webp:'image/webp',webm:'video/webm',pdf:'application/pdf',txt:'text/plain',aac:'audio/aac',ogg:'audio/ogg'}[f.name.split('.').pop().toLowerCase()])||'application/octet-stream').split(';')[0];}
+async function uploadFile(f,id,req,status,index,total){
+ const base={requestId:req,fileId:id};
+ const prep=()=>reportCall({...base,operacion:'preparar',nombre:f.name,pesoBytes:f.size,mimeType:mediaType(f)});
+ let d=await prep(),offset=d.offset;
+ while(offset<f.size){
+  if(!Number.isSafeInteger(offset)||offset<0||offset%CHUNK)throw Error('DRIVE_OFFSET_INVALIDO');
+  status.textContent='Adjunto '+index+'/'+total+' · '+f.name+' · '+Math.floor(offset/f.size*100)+'%';
+  const bytes=new Uint8Array(await f.slice(offset,offset+CHUNK).arrayBuffer());let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  try{d=await reportCall({...base,operacion:'fragmento',offset,data:btoa(raw)});}
+  catch(e){if(e.message!=='DRIVE_SESION_EXPIRADA')throw e;d=await prep();}
+  if(d.offset===offset)throw Error('DRIVE_SIN_AVANCE');offset=d.offset;
+ }
+ if(offset!==f.size)throw Error('DRIVE_OFFSET_INVALIDO');
+ status.textContent='Verificando adjunto '+index+'/'+total+'…';
+}
 aporteForm.addEventListener('submit',async e=>{
- e.preventDefault();if(reportMedia.length){el('aporteStatus').textContent='Retira los adjuntos locales antes de enviar. Su almacenamiento todavía no está habilitado.';return;}if(aporteBusy||aporteForm.querySelector('fieldset').disabled)return;
- const f=new FormData(aporteForm), status=el('aporteStatus');
+ e.preventDefault();if(aporteBusy||aporteForm.querySelector('fieldset').disabled)return;
+ const f=new FormData(aporteForm),status=el('aporteStatus'),media=[...reportMedia];
  const data={title:String(f.get('title')||'').trim(),contenido:String(f.get('contenido')||'').trim(),comentarios:String(f.get('comentarios')||'').trim(),enlace:String(f.get('enlace')||'').trim(),consentimiento:true};
- if(!data.title||(!data.contenido&&!data.enlace)||!data.consentimiento){status.textContent='Completa el título y la redacción o liga.';return;}
- const serialized=JSON.stringify(data);if(serialized!==lastPayload){requestId=crypto.randomUUID();lastPayload=serialized;}
- aporteBusy=true;aporteForm.querySelector('fieldset').disabled=true;status.textContent='Enviando…';
- try{await refreshToken();const token=authToken();if(!token)throw Error('AUTH_REQUIRED');
- const r=await fetch(API_BASE+'/mrdReporte',{method:'POST',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,requestId})});
- const d=await r.json();if(!r.ok||d.ok!==true||typeof d.folio!=='string')throw Error(d.code||'RECEPTION_ERROR');
- status.textContent='Reporte recibido. Folio: '+d.folio;aporteForm.reset();lastPayload='';requestId='';
- }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='REPORTS_SUSPENDED'?'El envío de reportes está suspendido para tu cuenta.':'Reintenta sin modificar los datos.');}
+ if(!data.title||(!data.contenido&&!data.enlace&&!media.length)){status.textContent='Completa el título y agrega redacción, liga o adjuntos.';return;}
+ if(media.length>10||media.some(f=>!f.size||f.size>100*1024*1024||f.name.length>180||!/\.(jpg|jpeg|png|webp|heic|mp4|mov|webm|m4a|mp3|wav|aac|ogg|pdf|docx|xlsx|txt)$/i.test(f.name))){status.textContent='Máximo 10 archivos compatibles, de hasta 100 MB cada uno.';return;}
+ const ids=media.map(f=>{if(!fileIds.has(f))fileIds.set(f,crypto.randomUUID());return fileIds.get(f);});
+ const serialized=JSON.stringify({...data,adjuntos:ids});if(serialized!==lastPayload){requestId=crypto.randomUUID();lastPayload=serialized;}
+ aporteBusy=true;aporteForm.querySelector('fieldset').disabled=true;status.textContent='Preparando envío…';
+ try{
+ for(let i=0;i<media.length;i++)await uploadFile(media[i],ids[i],requestId,status,i+1,media.length);
+ status.textContent='Registrando reporte…';
+ const d=await reportCall({...data,requestId,adjuntos:ids});if(typeof d.folio!=='string')throw Error('RECEPTION_ERROR');
+ status.textContent='Reporte recibido. Folio: '+d.folio;aporteForm.reset();reportMedia.length=0;renderMedia();lastPayload='';requestId='';
+ }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='REPORTS_SUSPENDED'?'El envío está suspendido para tu cuenta.':err.message==='DRIVE_VIDEO_PENDIENTE'?'Drive está procesando el video. Reintenta sin modificar el reporte.':err.message==='DRIVE_VIDEO_EXCEDE_3_MIN'?'El video supera 3 minutos.': 'Reintenta sin modificar los datos. ('+err.message+')');}
  finally{aporteBusy=false;await verify();}
 });
 
