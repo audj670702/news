@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.11';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.12';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.11 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.12 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -140,7 +140,7 @@ let mixFile=null,mixBuffer=null,mixGraph=null,mixLoading=false,mixStarting=false
 const mixPanel=el('promptMixer');
 el('promptMixToggle').onclick=()=>{mixPanel.hidden=!mixPanel.hidden;};el('mixClose').onclick=()=>mixPanel.hidden=true;
 el('mixChoose').onclick=()=>el('mixFile').click();
-el('mixFile').onchange=async()=>{const f=el('mixFile').files[0];el('mixFile').value='';if(!f||rec||mixStarting)return;mixLoading=true;el('mixStatus').textContent='Preparando audio…';let ctx;try{if(f.size>30*1024*1024)throw Error('Máximo 30 MB');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio no compatible');ctx=new AC();const buffer=await ctx.decodeAudioData(await f.arrayBuffer());mixFile=f;mixBuffer=buffer;el('mixName').textContent=f.name;el('mixStatus').textContent='Fondo listo.';}catch(e){el('mixStatus').textContent='No se pudo abrir el audio: '+e.message;}finally{if(ctx)ctx.close().catch(()=>{});mixLoading=false;}};
+el('mixFile').onchange=async()=>{const f=el('mixFile').files[0];el('mixFile').value='';if(!f||rec||mixStarting)return;mixLoading=true;el('mixStatus').textContent='Preparando audio…';let ctx;try{if(f.size>30*1024*1024)throw Error('Máximo 30 MB');if(!f.size)throw Error('Archivo vacío o no descargado');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio no compatible');ctx=new AC();const buffer=await ctx.decodeAudioData(await f.arrayBuffer());mixFile=f;mixBuffer=buffer;el('mixName').textContent=f.name;el('mixStatus').textContent='Fondo listo.';}catch(e){el('mixStatus').textContent='No se pudo decodificar '+f.name+'. Selecciona un audio compatible (MP3, M4A, WAV o AAC). '+(e.message||'');}finally{if(ctx)ctx.close().catch(()=>{});mixLoading=false;}};
 el('mixRemove').onclick=()=>{if(rec||mixStarting||mixLoading)return;mixFile=null;mixBuffer=null;el('mixName').textContent='Sin fondo musical';el('mixStatus').textContent='';};
 function mixLevels(){const m=Number(el('mixMic').value)/100,b=Number(el('mixMusic').value)/100;el('mixMicValue').textContent=Math.round(m*100)+'%';el('mixMusicValue').textContent=Math.round(b*100)+'%';if(mixGraph)mixGraph.micGain.gain.setTargetAtTime(m,mixGraph.ctx.currentTime,.03);}
 el('mixMic').oninput=mixLevels;el('mixMusic').oninput=mixLevels;
