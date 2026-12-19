@@ -51,7 +51,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 #promptDialog #promptCamera{max-height:19dvh}
 }
 
-/* 0.2.9 · stable preview and landscape stage */
+/* 0.2.10 · stable preview and landscape stage */
 #promptDialog .prompt-stage{display:grid;gap:10px;min-width:0}
 #promptDialog #promptCamera{display:block;width:100%;height:24dvh;max-height:none;min-width:0;object-fit:contain;margin:0}
 #promptDialog #promptCamera[hidden]{display:none}
@@ -64,3 +64,15 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 }
 
 .report-media-row{display:flex;align-items:center;gap:8px;padding:6px 0;overflow-wrap:anywhere}.report-media-name{flex:1;min-width:0;font-size:13px}.report-media-icon,#mediaPreviewClose{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #b6c5d1;border-radius:6px;background:#f2f6fa;color:#344b5d;cursor:pointer}.report-media-icon.remove{color:#a43838}#mediaPreview{width:min(94vw,680px);max-width:94vw;max-height:90dvh;padding:14px;box-sizing:border-box;border:1px solid #aebbc5;border-radius:12px;background:#fff;color:#344b5d}.media-preview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;overflow-wrap:anywhere}#mediaPreviewBody img,#mediaPreviewBody video{display:block;width:100%;max-height:65dvh;object-fit:contain;background:#080a0d}#mediaPreviewBody audio{width:100%}#mediaPreviewBody iframe{width:100%;height:60dvh;border:0}
+
+#promptDialog .prompt-stage{position:relative}
+#promptRecIndicator{position:absolute;top:9px;left:9px;z-index:2;display:flex;align-items:center;gap:6px;background:#161b22dc;color:white;padding:5px 9px;border-radius:5px;font-size:12px;pointer-events:none}
+#promptRecIndicator[hidden]{display:none}
+#promptRecIndicator span{width:10px;height:10px;border-radius:50%;background:#ff4141;animation:recBlink 1.2s ease-in-out infinite}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#promptRecIndicator span{animation:none}}
+#promptDialog #promptRecord{color:#ff4545;background:#252e38}
+#promptDialog #promptRecord:not(:disabled){border-color:#ffaaaa;box-shadow:0 0 0 2px #ffaaaa55}
+#promptDialog #promptStop:not(:disabled){background:#a53c3c;border-color:#ffaaaa}
+#promptDialog .prompt-controls button{min-width:34px}
+@media(max-width:350px){#promptDialog .prompt-controls{gap:3px}#promptDialog .prompt-controls button{min-width:30px}}
