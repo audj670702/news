@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.2.3">
-<script type="module" src="./js/app.js?v=0.2.3"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.2.4">
+<script type="module" src="./js/app.js?v=0.2.4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -38,7 +38,7 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.3</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.4</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
 <dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
 <div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
@@ -92,18 +92,22 @@
 <p>Las condiciones vigentes estarán disponibles en SCaD NEWS. Los cambios se aplicarán de forma prospectiva y se comunicarán o solicitarán nuevamente cuando corresponda. Nada de estas condiciones limita derechos que la legislación aplicable reconoce como irrenunciables.</p>
 <p><a href="#privacidad">Consultar la Política de privacidad</a></p>
 </dialog>
-<dialog id="aportaciones" class="legal-dialog" aria-labelledby="aporteTitle">
+<dialog id="aportaciones" style="width:min(92vw,460px);box-sizing:border-box" class="legal-dialog" aria-labelledby="aporteTitle">
 <div class="dialog-title"><h2 id="aporteTitle">Nuevo reporte</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
-<p id="aporteStatus" role="status">Recepción piloto de texto y ligas.</p>
+<div id="reportIdentity" style="display:flex;align-items:center;gap:8px;margin:8px 0"><img id="reportAvatar" hidden alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover"><strong id="reportName"></strong></div><p id="aporteStatus" role="status">Recepción piloto de texto y ligas.</p>
 <form id="aporteForm"><fieldset disabled style="border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0">
 <input name="title" aria-label="Título del reporte" placeholder="Título del reporte" required maxlength="250" style="width:100%;padding:10px;box-sizing:border-box">
 <textarea name="contenido" aria-label="Redacción de tu reporte" placeholder="Redacción de tu reporte" rows="7" maxlength="50000" style="width:100%;padding:12px;box-sizing:border-box;background:#edf3f9;border:1px solid #91adc6;border-radius:8px;font:16px system-ui"></textarea>
 <textarea name="comentarios" aria-label="Comentarios" placeholder="Comentarios (opcional)" rows="2" maxlength="5000" style="width:100%;padding:9px;box-sizing:border-box;font:13px system-ui"></textarea>
 <input name="enlace" aria-label="Liga externa" placeholder="Liga externa (opcional)" type="url" style="width:100%;padding:9px;box-sizing:border-box">
-<small>Foto, video, audio, archivos y teleprompter: pendientes de habilitación.</small>
+<button type="button" id="promptOpen" class="button secondary">▤ Teleprompter</button>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">
+<button type="button" class="button secondary" data-media="image/*">Foto</button><button type="button" class="button secondary" data-media="video/*">Video</button><button type="button" class="button secondary" data-media="audio/*">Audio</button><button type="button" class="button secondary" data-media=".pdf,.doc,.docx,.xls,.xlsx,.txt">Archivo</button></div>
+<input id="reportFiles" type="file" multiple hidden><div id="reportAttachments"></div><small>Vista previa local. El envío de adjuntos aún no está habilitado.</small>
 <p class="legal-note">Al enviar el reporte, reconoces haber leído la <a href="./#privacidad" target="_blank" rel="noopener">Política de privacidad</a> y aceptas las <a href="./#condiciones" target="_blank" rel="noopener">Condiciones de servicio</a>.</p>
 <button type="submit" class="button">Enviar reporte</button>
 </fieldset></form>
 </dialog>
+<dialog id="promptDialog" style="width:min(94vw,720px);background:#111;color:white;box-sizing:border-box"><div class="dialog-title"><h2 style="color:white">Teleprompter</h2><button type="button" id="promptClose" class="button secondary">Cerrar</button></div><video id="promptCamera" muted playsinline hidden style="width:100%;max-height:32vh;object-fit:contain"></video><div id="promptText" style="height:36vh;overflow:auto;white-space:pre-wrap;font-size:30px;line-height:1.5"></div><label>Velocidad <input id="promptSpeed" type="range" min="10" max="100" value="35"></label><label>Texto <input id="promptSize" type="range" min="20" max="60" value="30"></label><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="promptPlay" type="button">Leer / Pausar</button><button id="promptReset" type="button">Reiniciar</button><button id="promptAudio" type="button">Grabar audio</button><button id="promptVideo" type="button">Grabar video</button><button id="promptStop" type="button" disabled>Detener grabación</button></div><p id="promptStatus" role="status"></p></dialog>
 </body>
 </html>
