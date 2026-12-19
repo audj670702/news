@@ -51,7 +51,7 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 #promptDialog #promptCamera{max-height:19dvh}
 }
 
-/* 0.2.13 · stable preview and landscape stage */
+/* 0.2.14 · stable preview and landscape stage */
 #promptDialog .prompt-stage{display:grid;gap:10px;min-width:0}
 #promptDialog #promptCamera{display:block;width:100%;height:24dvh;max-height:none;min-width:0;object-fit:contain;margin:0}
 #promptDialog #promptCamera[hidden]{display:none}
@@ -79,3 +79,6 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 
 #promptMixer{position:absolute;z-index:4;inset:48px 10px auto auto;width:min(320px,calc(100% - 20px));max-height:calc(100% - 60px);overflow:auto;background:#34414e;border:1px solid #8293a3;border-radius:10px;padding:12px;box-shadow:0 6px 24px #0008;font-size:13px}
 #promptMixer[hidden]{display:none}.mix-head{display:flex;align-items:center;gap:8px;justify-content:space-between}#mixName{flex:1;overflow-wrap:anywhere}#promptMixer label:not(.mix-check){display:block;margin:10px 0}#promptMixer output{float:right}#promptMixer input[type=range]{width:100%;accent-color:#8fb7df}#promptMixer .mix-check{display:flex;align-items:center;gap:8px;margin:7px 0}#mixStatus{font-size:12px;margin:5px 0}#promptDialog .prompt-controls button{min-width:30px}@media(max-width:390px){#promptDialog .prompt-controls{gap:3px}#promptDialog .prompt-controls button{min-width:28px;width:28px;height:36px}}
+
+/* iOS: prevent automatic focus zoom without disabling accessibility pinch zoom */
+@media (max-width: 900px) { input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px !important; } }
