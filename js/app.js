@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.8';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.9';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.8 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.9 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -113,7 +113,19 @@ aporteForm.addEventListener('submit',async e=>{
 
 const reportMedia=[];
 const mediaInput=el('reportFiles');
-function renderMedia(){const host=el('reportAttachments');host.replaceChildren();reportMedia.forEach((f,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;overflow-wrap:anywhere';const label=document.createElement('span');label.textContent=f.name+' · '+Math.ceil(f.size/1024)+' KB';const remove=document.createElement('button');remove.type='button';remove.textContent='Quitar';remove.onclick=()=>{reportMedia.splice(i,1);renderMedia();};row.append(label,remove);host.append(row);});}
+const mediaPreview=el('mediaPreview');let previewUrl=null;
+function closeMediaPreview(){el('mediaPreviewBody').replaceChildren();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}}
+mediaPreview.addEventListener('close',closeMediaPreview);el('mediaPreviewClose').onclick=()=>mediaPreview.close();
+function previewMedia(f){closeMediaPreview();previewUrl=URL.createObjectURL(f);const host=el('mediaPreviewBody');el('mediaPreviewTitle').textContent=f.name;let node;
+if(f.type.startsWith('image/')){node=document.createElement('img');node.alt=f.name;}
+else if(f.type.startsWith('video/')){node=document.createElement('video');node.controls=true;node.playsInline=true;}
+else if(f.type.startsWith('audio/')){node=document.createElement('audio');node.controls=true;}
+else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){node=document.createElement('iframe');node.title=f.name;}
+if(node){node.src=previewUrl;host.append(node);}
+else{const p=document.createElement('p');p.textContent='Este formato requiere una aplicación externa para visualizarse.';host.append(p);}
+const link=document.createElement('a');link.href=previewUrl;link.download=f.name;link.textContent='Descargar archivo';host.append(link);mediaPreview.showModal();}
+function mediaIcon(label,path,cls){const b=document.createElement('button');b.type='button';b.className='report-media-icon '+cls;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';return b;}
+function renderMedia(){const host=el('reportAttachments');host.replaceChildren();reportMedia.forEach((f,i)=>{const row=document.createElement('div');row.className='report-media-row';const label=document.createElement('span');label.className='report-media-name';label.textContent=f.name+' · '+Math.ceil(f.size/1024)+' KB';const view=mediaIcon('Previsualizar '+f.name,'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>','view');view.onclick=()=>previewMedia(f);const remove=mediaIcon('Eliminar '+f.name,'<path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>','remove');remove.onclick=()=>{reportMedia.splice(i,1);renderMedia();};row.append(label,view,remove);host.append(row);});}
 document.querySelectorAll('[data-media]').forEach(b=>b.onclick=()=>{mediaInput.accept=b.dataset.media;mediaInput.click();});
 mediaInput.onchange=()=>{reportMedia.push(...mediaInput.files);mediaInput.value='';renderMedia();};
 const prompt=el('promptDialog'),pt=el('promptText');let playing=false,frame=0,last=0,pos=0,stream=null,rec=null,chunks=[],closing=false;
