@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.1.2';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.0';
 captureTokenFromHash();
-/* SCaD NEWS v0.1.2 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.0 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -16,7 +16,7 @@ captureTokenFromHash();
   });
   document.getElementById('closeInstall').onclick=function(){dialog.close();};
   refresh();
-  var menu=document.getElementById('publicMenu'),publicDialogs=['contacto','privacidad','condiciones'];
+  var menu=document.getElementById('publicMenu'),publicDialogs=['contacto','privacidad','condiciones','aportaciones'];
   function showPublic(id){
     if(publicDialogs.indexOf(id)<0)return;
     menu.open=false;
@@ -75,7 +75,7 @@ async function verify(){
  el('initials').hidden=false;
  const avatar=d.avatarUrl||d.avatar||d.fotoPerfil;
  if(typeof avatar==='string'){try{const u=new URL(avatar);if(u.protocol==='https:'){el('avatar').onload=()=>{el('avatar').hidden=false;el('initials').hidden=true;};el('avatar').onerror=()=>{el('avatar').hidden=true;el('initials').hidden=false;};el('avatar').src=u.href;}}catch(_){}}
- el('login').hidden=true;el('identity').hidden=false;el('panelAccess').hidden=false;el('logout').hidden=false;
+ el('login').hidden=true;el('identity').hidden=false;el('panelAccess').hidden=d.accesos?.panel!==true;el('logout').hidden=false;
  }catch(_){signedOut();el('sessionStatus').textContent='No fue posible verificar la sesión.';el('retrySession').hidden=false;}
  finally{checking=false;if(el('retrySession').hidden)el('sessionStatus').textContent='';}
 }
