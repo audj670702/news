@@ -1,5 +1,5 @@
-// SCaD NEWS v0.2.18 · compositor audiovisual local.
-export function createSequence({el,getAttachments,getMusic,addOutput,onState,onClock,isOpen}){
+// SCaD NEWS v0.2.19 · compositor audiovisual local.
+export function createSequence({el,getAttachments,getMusic,addOutput,onCountdown,onFinished,onState,onClock,isOpen}){
  const canvas=el('seqCanvas'),ctx=canvas.getContext('2d'),panel=el('seqPanel'),status=el('seqStatus'),list=el('seqList'),sourceHost=el('seqMediaHost');
  const resources=[];let selected=0,active=false,loading=false,starting=false,recorder=null,stopping=false,run=null,video=null,frame=0,videoEpoch=0,switching=false,segmentStarted=0,previewPlaying=false,serial=0,clearPending=false;
  const MAX=180,LIMIT=179.5,MAX_FILE=100*1024*1024;
@@ -82,8 +82,9 @@ export function createSequence({el,getAttachments,getMusic,addOutput,onState,onC
    const music=getMusic();if(music){g.music=ac.createBufferSource();g.music.buffer=music;g.music.loop=el('mixLoop').checked;g.music.connect(g.musicGain);g.musicGain.gain.value=Number(el('mixMusic').value)/100;}
    const visual=canvas.captureStream(25);g.output=new MediaStream([...visual.getVideoTracks(),...dest.stream.getAudioTracks()]);const opts={videoBitsPerSecond:2400000,audioBitsPerSecond:96000};const preferred=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported?.(m));if(preferred)opts.mimeType=preferred;
    selected=0;render();await show(0,false);if(g.cancelled||g.failed||!isOpen())throw Error('No fue posible preparar la secuencia');
+   if(onCountdown&&!await onCountdown(()=>!g.cancelled&&isOpen()&&run===g))throw Error('Grabación cancelada');
    const r=new MediaRecorder(g.output,opts),parts=[];let size=0;recorder=r;r.ondataavailable=e=>{if(e.data.size){parts.push(e.data);size+=e.data.size;if(size>MAX_FILE)stop();}};r.onerror=()=>{g.failed=true;inform('La grabación no pudo completarse.');stop();};
-   r.onstop=()=>{const mime=r.mimeType||preferred||'video/webm';const output=new File(parts,'secuencia-'+Date.now()+(mime.includes('mp4')?'.mp4':'.webm'),{type:mime});if(!g.failed&&output.size&&output.size<=MAX_FILE&&getAttachments().length<10){addOutput(output);inform('Video de secuencia agregado al reporte.');}else inform('No se agregó el video: grabación incompleta o límite de archivos excedido.');cleanup();};
+   r.onstop=()=>{const mime=r.mimeType||preferred||'video/webm';const output=new File(parts,'secuencia-'+Date.now()+(mime.includes('mp4')?'.mp4':'.webm'),{type:mime});if(!g.failed&&output.size&&output.size<=MAX_FILE&&getAttachments().length<10){addOutput(output);inform('Grabación finalizada. Video de secuencia agregado al reporte.');onFinished?.();}else inform('No se agregó el video: grabación incompleta o límite de archivos excedido.');cleanup();};
    g.started=performance.now();segmentStarted=g.started;r.start(1000);if(g.music){if(el('mixFade').checked){g.musicGain.gain.setValueAtTime(0,ac.currentTime);g.musicGain.gain.linearRampToValueAtTime(Number(el('mixMusic').value)/100,ac.currentTime+.35);}g.music.start();}
    if(resources[0].kind==='video'){try{await video.play();}catch(e){g.failed=true;inform('El navegador bloqueó la reproducción del video.');stop();return;}segmentStarted=performance.now();}
    if(run!==g||stopping)return;
