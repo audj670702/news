@@ -82,3 +82,13 @@ main{width:min(100%,1000px);margin:0 auto;padding:clamp(8px,2vw,20px);flex:1}.mo
 
 /* iOS: prevent automatic focus zoom without disabling accessibility pinch zoom */
 @media (max-width: 900px) { input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px !important; } }
+
+
+/* SCaD NEWS 0.2.16 · identidad y herramientas de reporte */
+body.session-active .account-split{gap:0}body.session-active .account-split>#identity{padding-right:5px}
+#aportaciones .report-tool-group{display:grid;gap:6px;min-width:0}
+#aportaciones .report-tool-group h3{margin:0;font-size:12px;font-weight:600;color:#52677b}
+#aportaciones .report-media-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#aportaciones .report-media-actions .button{min-width:0;padding-inline:4px}
+#aportaciones .report-production{border-top:1px solid var(--line);padding-top:9px}
+#aportaciones #promptOpen{background:#e9f1f9;border-color:#a8c0d6;color:var(--navy);justify-content:flex-start;padding-inline:12px}
