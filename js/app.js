@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.16';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.17';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.16 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.17 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -137,7 +137,7 @@ aporteForm.addEventListener('submit',async e=>{
  for(let i=0;i<media.length;i++)await uploadFile(media[i],ids[i],requestId,status,i+1,media.length);
  status.textContent='Registrando reporte…';
  const d=await reportCall({...data,requestId,adjuntos:ids});if(typeof d.folio!=='string')throw Error('RECEPTION_ERROR');
- status.textContent='Reporte recibido. Folio: '+d.folio;if(media.length){const received=document.createElement('dialog');const heading=document.createElement('h3');heading.textContent='Reporte recibido';const folio=document.createElement('p');folio.textContent=d.folio;received.append(heading,folio);const urls=[];for(const f of media){const a=document.createElement('a');const u=URL.createObjectURL(f);urls.push(u);a.href=u;a.download=f.name;a.textContent='Descargar '+f.name;a.style.display='block';received.append(a);}const close=document.createElement('button');close.type='button';close.className='button secondary';close.textContent='Cerrar';close.onclick=()=>received.close();received.append(close);received.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));received.remove();});document.body.append(received);received.showModal();}aporteForm.reset();reportMedia.length=0;renderMedia();lastPayload='';requestId='';
+ status.textContent='Reporte recibido. Folio: '+d.folio;if(media.length){const received=document.createElement('dialog');const heading=document.createElement('h3');heading.textContent='Reporte recibido';const folio=document.createElement('p');folio.textContent=d.folio;received.append(heading,folio);const urls=[];for(const f of media){const a=document.createElement('a');const u=URL.createObjectURL(f);urls.push(u);a.href=u;a.download=f.name;a.textContent='Descargar '+f.name;a.style.display='block';received.append(a);}const close=document.createElement('button');close.type='button';close.className='button secondary';close.textContent='Cerrar';close.onclick=()=>received.close();received.append(close);received.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));received.remove();});document.body.append(received);received.showModal();}aporteForm.reset();clearPromptRequirement();syncPromptAvailability();reportMedia.length=0;renderMedia();lastPayload='';requestId='';
  }catch(err){status.textContent='No se confirmó la recepción. '+(err.message==='REPORTS_SUSPENDED'?'El envío está suspendido para tu cuenta.':err.message==='DRIVE_VIDEO_PENDIENTE'?'Drive está procesando el video. Reintenta sin modificar el reporte.':err.message==='DRIVE_VIDEO_EXCEDE_3_MIN'?'El video supera 3 minutos.': 'Reintenta sin modificar los datos. ('+err.message+')');}
  finally{aporteBusy=false;await verify();}
 });
@@ -174,7 +174,13 @@ mediaInput.onchange=()=>{reportMedia.push(...mediaInput.files);mediaInput.value=
 const prompt=el('promptDialog'),pt=el('promptText');let playing=false,frame=0,last=0,pos=0,stream=null,rec=null,chunks=[],closing=false;
 function tick(t){if(!playing)return;if(last)pos+=Math.min(t-last,100)*Number(el('promptSpeed').value)/1000;last=t;pt.scrollTop=pos;if(pt.scrollTop>=pt.scrollHeight-pt.clientHeight){pause();return;}frame=requestAnimationFrame(tick);}
 function promptIcon(){const b=el('promptPlay');b.setAttribute('aria-label',playing?'Pausar':'Reproducir');b.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6z M14 5h4v14h-4z':'M8 5v14l12-7z');}function pause(){playing=false;cancelAnimationFrame(frame);last=0;promptIcon();}
-el('promptOpen').onclick=()=>{pt.textContent=aporteForm.elements.contenido.value;if(!pt.textContent.trim()){el('aporteStatus').textContent='Escribe la redacción antes de abrir el teleprompter.';return;}pos=0;pt.scrollTop=0;el('promptStatus').textContent='';closing=false;prompt.showModal();};
+const promptOpen=el('promptOpen'),promptRequirement=el('promptRequirement'),reportDraft=aporteForm.elements.contenido;
+function clearPromptRequirement(){promptRequirement.hidden=true;promptRequirement.textContent='';}
+function syncPromptAvailability(){const ready=Boolean(reportDraft.value.trim());promptOpen.setAttribute('aria-disabled',String(!ready));if(ready)clearPromptRequirement();return ready;}
+reportDraft.addEventListener('input',syncPromptAvailability);
+el('aportaciones').addEventListener('close',()=>{clearPromptRequirement();syncPromptAvailability();});
+syncPromptAvailability();
+promptOpen.onclick=()=>{if(!syncPromptAvailability()){promptRequirement.hidden=false;promptRequirement.textContent='Escribe la redacción del reporte para utilizar el Teleprompter.';return;}pt.textContent=reportDraft.value;pos=0;pt.scrollTop=0;el('promptStatus').textContent='';closing=false;prompt.showModal();};
 el('promptPlay').onclick=()=>{if(playing)pause();else{playing=true;promptIcon();last=0;pos=pt.scrollTop;frame=requestAnimationFrame(tick);}};
 el('promptReset').onclick=()=>{pos=0;pt.scrollTop=0;};
 el('promptSize').oninput=e=>pt.style.fontSize=e.target.value+'px';
