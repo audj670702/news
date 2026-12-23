@@ -1,6 +1,6 @@
-import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.15';
+import { API_BASE, authToken, captureTokenFromHash, forgetSession, hasToken, logout, refreshToken, startLogin } from './auth.js?v=0.2.16';
 captureTokenFromHash();
-/* SCaD NEWS v0.2.15 · instalación PWA; reproducción delegada al monitor TVD. */
+/* SCaD NEWS v0.2.16 · instalación PWA; reproducción delegada al monitor TVD. */
 (function(){
   'use strict';
   var button=document.getElementById('install'),dialog=document.getElementById('installDialog'),pending=null;
@@ -30,7 +30,7 @@ captureTokenFromHash();
   }
   menu.querySelector('[data-dialog="contacto"]').addEventListener('click',function(){showPublic('contacto');});
   document.addEventListener('click',function(e){
-    if(menu.open&&!menu.contains(e.target))menu.open=false;
+    if(menu.open&&!menu.contains(e.target)&&!document.getElementById('identity').contains(e.target))menu.open=false;
     var link=e.target.closest('a[href^="#"]');
     if(link&&publicDialogs.includes(link.hash.substring(1))){
       e.preventDefault();
@@ -86,7 +86,9 @@ el('reportAction').onclick=()=>{if(document.body.classList.contains('session-act
 document.querySelector('[data-report-login]').onclick=()=>el('login').click();
 document.addEventListener('click',e=>{if(!e.target.closest('.report-split'))reportMenu.open=false;});
 reportMenu.addEventListener('toggle',()=>{if(reportMenu.open)el('publicMenu').open=false;});
-el('publicMenu').addEventListener('toggle',()=>{if(el('publicMenu').open)reportMenu.open=false;});
+const publicMenu=el('publicMenu'),identity=el('identity');
+identity.addEventListener('click',()=>{publicMenu.open=!publicMenu.open;identity.setAttribute('aria-expanded',String(publicMenu.open));});
+publicMenu.addEventListener('toggle',()=>{identity.setAttribute('aria-expanded',String(publicMenu.open));if(publicMenu.open)reportMenu.open=false;});
 el('login').onclick=()=>{if(!startLogin())el('sessionStatus').textContent='Espera unos minutos antes de volver a iniciar sesión.';};
 el('logout').onclick=()=>{signedOut();logout();};
 el('retrySession').onclick=verify;
