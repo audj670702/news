@@ -92,3 +92,7 @@ body.session-active .account-split{gap:0}body.session-active .account-split>#ide
 #aportaciones .report-media-actions .button{min-width:0;padding-inline:4px}
 #aportaciones .report-production{border-top:1px solid var(--line);padding-top:9px}
 #aportaciones #promptOpen{background:#e9f1f9;border-color:#a8c0d6;color:var(--navy);justify-content:flex-start;padding-inline:12px}
+
+/* SCaD NEWS 0.2.17 · disponibilidad y requisito contextual */
+#aportaciones #promptOpen[aria-disabled="true"]{background:#f2f4f6;color:#84919d;border-color:#dbe2e9;cursor:not-allowed;opacity:.8}
+#aportaciones .report-requirement{display:block;margin:0;padding:3px 9px;border-left:2px solid #b5c2cd;color:#52677b;font-size:12px;line-height:1.4}
