@@ -96,3 +96,31 @@ body.session-active .account-split{gap:0}body.session-active .account-split>#ide
 /* SCaD NEWS 0.2.17 · disponibilidad y requisito contextual */
 #aportaciones #promptOpen[aria-disabled="true"]{background:#f2f4f6;color:#84919d;border-color:#dbe2e9;cursor:not-allowed;opacity:.8}
 #aportaciones .report-requirement{display:block;margin:0;padding:3px 9px;border-left:2px solid #b5c2cd;color:#52677b;font-size:12px;line-height:1.4}
+
+/* SCaD NEWS v0.2.18 · secuencia audiovisual */
+#promptDialog .prompt-mode{display:flex;gap:4px;margin-bottom:8px}
+#promptDialog .prompt-mode button{height:32px;min-height:32px;padding:0 14px;display:inline-flex;font-size:13px;flex:1}
+#promptDialog .prompt-mode button[aria-pressed=true]{background:#dbe9f7;color:#142c44;border-color:#9ab4cf}
+#promptDialog #seqCanvas{width:100%;height:auto;aspect-ratio:16/9;max-height:30dvh;object-fit:contain;background:#080a0d;border-radius:8px;display:block}
+#promptDialog.sequence-mode .prompt-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+#promptDialog.sequence-mode #promptText,#promptDialog.sequence-mode #seqCanvas{height:clamp(110px,28dvh,350px);max-height:35dvh;min-width:0}
+#promptDialog.sequence-mode .prompt-toolbar{display:grid;gap:6px}
+#promptDialog.sequence-mode .prompt-settings{margin:2px 0}
+#promptDialog.sequence-mode .prompt-controls{justify-content:center}
+#promptDialog #seqPanel{position:relative;border-top:1px solid #8191a1;margin-top:8px;padding-top:8px;display:grid;gap:6px;font-size:12px}
+#promptDialog .seq-head,#promptDialog .seq-add,#promptDialog .seq-transport,#promptDialog .seq-edit,#promptDialog .seq-order,#promptDialog .seq-trim{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#promptDialog .seq-head strong{flex:1}#promptDialog .seq-head span{color:#dce5ee}
+#promptDialog .seq-add select{flex:1;min-width:0}#promptDialog #seqPanel select,#promptDialog #seqPanel input:not([type=file]){border:1px solid #92a0ae;border-radius:6px;background:#f5f7fa;color:#142c44;max-width:100%;padding:4px;min-height:30px}
+#promptDialog #seqPanel button{min-width:30px;width:auto;height:30px;min-height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;font-size:12px;white-space:nowrap}
+#promptDialog #seqList{display:flex;gap:6px;overflow-x:auto;padding:1px 0;min-width:0}
+#promptDialog #seqList .seq-item{display:grid;gap:2px;align-content:start;justify-items:start;text-align:left;flex:0 0 105px;min-width:0;height:auto;padding:4px;white-space:normal}
+#promptDialog #seqList .seq-item.selected{background:#253749;border:2px solid #9ac6ed;padding:3px}
+#promptDialog .seq-thumb{width:100%;height:42px;background:#18222d;display:grid;place-items:center;overflow:hidden;border-radius:4px}
+#promptDialog .seq-thumb img{width:100%;height:100%;object-fit:contain}#promptDialog .seq-name{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}#promptDialog .seq-item small{font-size:10px;color:#d6e1ec}
+#promptDialog #seqEditor{display:grid;gap:5px}#promptDialog .seq-edit label{display:flex;align-items:center;gap:4px}#promptDialog .seq-edit input[type=number]{width:68px}#promptDialog .seq-order{margin-left:auto}
+#promptDialog #seqStatus{margin:0;color:#dce5ee;font-size:12px}#promptDialog #seqStatus:empty{display:none}
+#seqMediaHost{position:absolute;pointer-events:none;opacity:0;width:1px;height:1px;overflow:hidden}#seqMediaHost video{width:1px;height:1px}
+#promptDialog #promptRecord[aria-disabled=true]{opacity:.4;cursor:not-allowed;box-shadow:none;border-color:#526171}
+@media(max-width:480px){#promptDialog.sequence-mode #promptText{font-size:22px}#promptDialog .seq-edit{align-items:flex-start}#promptDialog .seq-order{margin-left:0}}
+
+#promptDialog #seqRecordRequirement{display:block;color:#dce5ee;font-size:12px;border-left:2px solid #a8c0d6;padding-left:7px;margin-top:5px}
