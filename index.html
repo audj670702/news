@@ -11,15 +11,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/app.css?v=0.2.15">
-<script type="module" src="./js/app.js?v=0.2.15"></script>
+<link rel="stylesheet" href="./css/app.css?v=0.2.16">
+<script type="module" src="./js/app.js?v=0.2.16"></script>
 </head>
 <body>
 <header class="topbar">
 <a class="brand" href="./" aria-label="SCaD NEWS, inicio"><img src="./assets/logo.png" alt="SCaD NEWS · Gestión informativa" width="640" height="360"></a>
 <div class="report-split"><button id="reportAction" type="button">Enviar reporte</button><details id="reportMenu" class="public-menu"><summary aria-label="Opciones de reportes">▾</summary><nav class="menu-panel" aria-label="Reportes"><div id="reportGuest"><p>Comparte información con nuestra redacción. Regístrate gratuitamente para enviar reportes y obtener folios.</p><button type="button" data-report-login>Iniciar sesión o registrarme</button></div><div id="reportMember" hidden><a href="#aportaciones">Nuevo reporte</a><span class="pending-item">Mis reportes · Próximamente</span></div></nav></details></div><div class="actions">
 <button type="button" id="install" class="button secondary" hidden>Instalar app</button>
-<div class="account-split"><button id="login" class="button" type="button">Iniciar sesión</button><div id="identity" class="identity button" hidden><img id="avatar" alt="" hidden><span id="initials" aria-hidden="true"></span><span id="accountName"></span></div><details id="publicMenu" class="public-menu">
+<div class="account-split"><button id="login" class="button" type="button">Iniciar sesión</button><button id="identity" class="identity button" type="button" aria-expanded="false" aria-controls="publicMenu" hidden><img id="avatar" alt="" hidden><span id="initials" aria-hidden="true"></span><span id="accountName"></span></button><details id="publicMenu" class="public-menu">
 <summary class="button" aria-label="Abrir menú"><span aria-hidden="true">▾</span></summary>
 <nav aria-label="Menú SCaD NEWS" class="menu-panel">
 <div id="accountEmail" class="account-email" hidden></div><span id="profilePending" class="pending-item" hidden>Editar perfil · Próximamente</span><a id="panelAccess" hidden href="https://www.scad.mx/panel-mrd">▣ Panel de redacción</a><button id="logout" type="button" hidden>↪ Cerrar sesión</button>
@@ -38,7 +38,7 @@
 <div class="monitor-link"><a href="https://tvd.scad.mx/?monitor=1&amp;canal=CH05" target="_blank" rel="noopener">Abrir monitor TVD</a></div>
 </section>
 </main>
-<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.15</span></footer>
+<footer><span>SCaD NEWS · Gestión informativa</span><span>v0.2.16</span></footer>
 <dialog id="installDialog" aria-labelledby="installTitle"><div class="dialog-title"><h2 id="installTitle">Instalar SCaD NEWS</h2><button id="closeInstall" class="button secondary" type="button" aria-label="Cerrar">✕</button></div><p>En iPhone o iPad, abre en Safari y usa Compartir → Agregar a pantalla de inicio. En Android o computadora, usa la opción de instalación del navegador.</p></dialog>
 <dialog id="contacto" class="legal-dialog" aria-labelledby="contactTitle">
 <div class="dialog-title"><h2 id="contactTitle">Contacto</h2><button class="button secondary close-dialog" type="button" aria-label="Cerrar">✕</button></div>
@@ -100,9 +100,10 @@
 <textarea name="contenido" aria-label="Redacción de tu reporte" placeholder="Redacción de tu reporte" rows="7" maxlength="50000" style="width:100%;padding:12px;box-sizing:border-box;background:#edf3f9;border:1px solid #91adc6;border-radius:8px;font:16px system-ui"></textarea>
 <textarea name="comentarios" aria-label="Comentarios" placeholder="Comentarios (opcional)" rows="2" maxlength="5000" style="width:100%;padding:9px;box-sizing:border-box;font:13px system-ui"></textarea>
 <input name="enlace" aria-label="Liga externa" placeholder="Liga externa (opcional)" type="url" style="width:100%;padding:9px;box-sizing:border-box">
-<button type="button" id="promptOpen" class="button secondary">▤ Teleprompter</button>
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">
-<button type="button" class="button secondary" data-media="image/*">Foto</button><button type="button" class="button secondary" data-media="video/*">Video</button><button type="button" class="button secondary" data-media="audio/*">Audio</button><button type="button" class="button secondary" data-media=".pdf,.doc,.docx,.xls,.xlsx,.txt">Archivo</button></div>
+<section class="report-tool-group" aria-labelledby="reportMediaTitle"><h3 id="reportMediaTitle">Captación y carga de material</h3>
+<div class="report-media-actions">
+<button type="button" class="button secondary" data-media="image/*">Foto</button><button type="button" class="button secondary" data-media="video/*">Video</button><button type="button" class="button secondary" data-media="audio/*">Audio</button><button type="button" class="button secondary" data-media=".pdf,.doc,.docx,.xls,.xlsx,.txt">Archivo</button></div></section>
+<section class="report-tool-group report-production" aria-labelledby="reportProductionTitle"><h3 id="reportProductionTitle">Herramientas de producción</h3><button type="button" id="promptOpen" class="button secondary">▤ Teleprompter</button></section>
 <input id="reportFiles" type="file" multiple hidden><div id="reportAttachments"></div><small>Hasta 10 archivos de 100 MB cada uno. Video: máximo 3 minutos.</small>
 <p class="legal-note">Al enviar el reporte, reconoces haber leído la <a href="./#privacidad" target="_blank" rel="noopener">Política de privacidad</a> y aceptas las <a href="./#condiciones" target="_blank" rel="noopener">Condiciones de servicio</a>.</p>
 <button type="submit" class="button">Enviar reporte</button>
